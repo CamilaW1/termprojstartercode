@@ -1,4 +1,5 @@
 # Term Assignment
 
-Your Name:
-Your Student Number:
+Your Name: Camila Vaisman
+
+Your Student Number: A01436596

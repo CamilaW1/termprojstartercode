@@ -9,28 +9,33 @@
       href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.classless.min.css"
     />
     <link href="/css/style.css" rel="stylesheet" />
-    <title>CreatePost</title>
+    <title><%= post.id ? "Edit Post" : "CreatePost" %></title>
   </head>
   <body>
     <main>
       <div class="authOptions">
-        <h1>Create Post</h1>
+        <h1><%= post.id ? "Edit Post" : "Create Post" %></h1>
         <a role="button" href="/posts">Home</a>
       </div>
-      <form action="/posts/create" method="post">
+      <% if (error) { %>
+        <p role="alert"><%= error %></p>
+      <% } %>
+      <form action="<%= post.id ? '/posts/edit/' + post.id : '/posts/create' %>" method="post">
         <label for="title">Title</label>
-        <input id="title" name="title" type="text" required />
+        <input id="title" name="title" type="text" value="<%= post.title %>" required />
 
         <label for="link">Link</label>
-        <input id="link" name="link" type="url" placeholder="https://example.com" />
+        <input id="link" name="link" type="url" value="<%= post.link %>" placeholder="https://example.com" />
 
         <label for="description">Description</label>
-        <textarea id="description" name="description"></textarea>
+        <textarea id="description" name="description"><%= post.description %></textarea>
 
-        <label for="subgroup">Subgroup</label>
-        <input id="subgroup" name="subgroup" type="text" required />
+        <% if (!post.id) { %>
+          <label for="subgroup">Subgroup</label>
+          <input id="subgroup" name="subgroup" type="text" value="<%= post.subgroup %>" required />
+        <% } %>
 
-        <button type="submit">Create Post</button>
+        <button type="submit"><%= post.id ? "Save Changes" : "Create Post" %></button>
       </form>
     </main>
   </body>

@@ -14,17 +14,11 @@
   <body>
     <main>
       <div class="authOptions">
-        <h1>Sub Groups</h1>
+        <h1><%= subname %></h1>
         <a role="button" href="/posts">Home</a>
       </div>
       <div>
-        <ul>
-          <% subs.forEach(sub => { %>
-            <li>
-              <a href="/subs/show/<%= encodeURIComponent(sub) %>"><%= sub %></a>
-            </li>
-          <% }) %>
-        </ul>
+        <%- include("partials/postList", { posts, user }) %>
       </div>
     </main>
   </body>

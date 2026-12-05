@@ -26,26 +26,18 @@
       <h2>Welcome, <%= user?.uname || "Visitor" %></h2>
       <div>
         <p>All Posts</p>
-        <% posts.forEach(post => { %>
-        <div class="individualPost">
-          <a href="/posts/show/<%=post.id%>"><%= post.title %></a>
-          <p>Posted by <%= post.creatorName || "Unknown user" %></p>
-          <p><%= post.description %></p>
-        </div>
-        <% }) %>
+        <%- include("partials/postList", { posts, user }) %>
       </div>
 
       <div>
         <a href="/subs/list">Subgroups</a>
       </div>
 
-      <div>
-        <a role="button" href="/posts/create">Create Post</a>
-      </div>
-      <p style="color: rgb(197, 172, 172)">
-        😦 Heads up...you probably want to hide the Create Post button above for
-        non-logged-in users!
-      </p>
+      <% if (user) { %>
+        <div>
+          <a role="button" href="/posts/create">Create Post</a>
+        </div>
+      <% } %>
     </main>
   </body>
 </html>

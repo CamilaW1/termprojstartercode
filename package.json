@@ -4,7 +4,7 @@
   "description": "",
   "main": "app.js",
   "scripts": {
-    "start": "tsx watch app.ts"
+    "start": "tsx watch --env-file=.env app.ts"
   },
   "license": "MIT",
   "dependencies": {

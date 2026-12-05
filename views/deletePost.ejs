@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.classless.min.css" />
+    <link href="/css/style.css" rel="stylesheet" />
+    <title>Delete Post</title>
+  </head>
+  <body>
+    <main>
+      <h1>Delete Post</h1>
+      <p>Delete <strong><%= post.title %></strong> and its comments?</p>
+      <form action="/posts/delete/<%= post.id %>" method="post">
+        <button type="submit" name="decision" value="cancel" class="secondary">Cancel</button>
+        <button type="submit" name="decision" value="delete">Delete</button>
+      </form>
+    </main>
+  </body>
+</html>

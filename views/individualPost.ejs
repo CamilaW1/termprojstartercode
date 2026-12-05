@@ -19,6 +19,7 @@
       </div>
       <div>
         <h2><%= post.title %></h2>
+        <%- include("partials/votes", { post, user }) %>
         <p>
           Posted by <%= post.creator.uname %>
           on <%= new Date(post.timestamp).toLocaleString() %>
@@ -29,6 +30,14 @@
         <% } %>
 
         <p><%= post.description %></p>
+
+        <% if (user && user.id === post.creator?.id) { %>
+          <p>
+            <a href="/posts/edit/<%= post.id %>">Edit post</a>
+            ·
+            <a href="/posts/deleteconfirm/<%= post.id %>">Delete post</a>
+          </p>
+        <% } %>
 
         <h3>Comments</h3>
         <% if (post.comments.length === 0) { %>

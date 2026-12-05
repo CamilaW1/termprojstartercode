@@ -32,6 +32,7 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 app.use("/auth", authRoute);
+app.use("/", authRoute);
 app.use("/posts", postsRoute);
 app.use("/subs", subsRouters);
 app.use("/", indexRoute);

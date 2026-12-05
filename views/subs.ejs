@@ -18,7 +18,15 @@
         <a role="button" href="/posts">Home</a>
       </div>
       <div>
-        <p>Implement this page yourself. It is from subs.ejs</p>
+        <% if (subs.length === 0) { %>
+          <p>No subgroups yet.</p>
+        <% } else { %>
+          <ul>
+            <% for (const sub of subs) { %>
+              <li><a href="<%= sub.href %>"><%= sub.name %></a></li>
+            <% } %>
+          </ul>
+        <% } %>
       </div>
     </main>
   </body>

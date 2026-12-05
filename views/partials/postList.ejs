@@ -1,0 +1,11 @@
+<% if (posts.length === 0) { %>
+  <p>No posts yet.</p>
+<% } %>
+<% for (const post of posts) { %>
+  <div class="individualPost">
+    <a href="/posts/show/<%= post.id %>"><%= post.title %></a>
+    <%- include("votes", { post, user }) %>
+    <p>Posted by <%= post.creatorName || "Unknown user" %></p>
+    <p><%= post.description %></p>
+  </div>
+<% } %>

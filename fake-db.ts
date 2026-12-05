@@ -1,5 +1,36 @@
-// @ts-nocheck
-const users = {
+interface User {
+  id: number;
+  uname: string;
+  password: string;
+}
+
+interface Post {
+  id: number;
+  title: string;
+  link: string;
+  description: string;
+  creator: number;
+  subgroup: string;
+  timestamp: number;
+}
+
+interface Comment {
+  id: number;
+  post_id: number;
+  creator: number;
+  description: string;
+  timestamp: number;
+}
+
+export type VoteValue = -1 | 0 | 1;
+
+export interface Vote {
+  user_id: number;
+  post_id: number;
+  value: Exclude<VoteValue, 0>;
+}
+
+const users: Record<number, User> = {
   1: {
     id: 1,
     uname: "alice",
@@ -22,7 +53,7 @@ const users = {
   },
 };
 
-const posts = {
+const posts: Record<number, Post> = {
   101: {
     id: 101,
     title: "Mochido opens its new location in Coquitlam this week",
@@ -45,7 +76,7 @@ const posts = {
   },
 };
 
-const comments = {
+const comments: Record<number, Comment> = {
   9001: {
     id: 9001,
     post_id: 102,
@@ -55,12 +86,15 @@ const comments = {
   },
 };
 
-const votes = [
-  { user_id: 2, post_id: 101, value: +1 },
-  { user_id: 3, post_id: 101, value: +1 },
-  { user_id: 4, post_id: 101, value: +1 },
+let votes: Vote[] = [
+  { user_id: 2, post_id: 101, value: 1 },
+  { user_id: 3, post_id: 101, value: 1 },
+  { user_id: 4, post_id: 101, value: 1 },
   { user_id: 3, post_id: 102, value: -1 },
 ];
+
+let nextPostId = Math.max(0, ...Object.keys(posts).map(Number)) + 1;
+let nextCommentId = Math.max(0, ...Object.keys(comments).map(Number)) + 1;
 
 function debug() {
   console.log("==== DB DEBUGING ====");
@@ -71,46 +105,46 @@ function debug() {
   console.log("==== DB DEBUGING ====");
 }
 
-function getUser(id) {
+function getUser(id: number): User | undefined {
   return users[id];
 }
 
-function getUserByUsername(uname: any) {
-  return getUser(
-      Object.values(users).filter((user) => user.uname === uname)[0].id
-  );
+function getUserByUsername(uname: string) {
+  return Object.values(users).find((user) => user.uname === uname);
 }
 
-function getVotesForPost(post_id) {
+function getVotesForPost(post_id: number) {
   return votes.filter((vote) => vote.post_id === post_id);
 }
 
-function decoratePost(post) {
-  post = {
+function setVote(post_id: number, user_id: number, value: VoteValue) {
+  votes = votes.filter((vote) => vote.post_id !== post_id || vote.user_id !== user_id);
+  if (value !== 0) {
+    votes.push({ user_id, post_id, value });
+  }
+}
+
+function decoratePost(post: Post) {
+  return {
     ...post,
-    creator: users[post.creator],
+    creator: getUser(post.creator),
     votes: getVotesForPost(post.id),
     comments: Object.values(comments)
         .filter((comment) => comment.post_id === post.id)
-        .map((comment) => ({ ...comment, creator: users[comment.creator] })),
+        .map((comment) => ({ ...comment, creator: getUser(comment.creator) })),
   };
-  return post;
 }
 
-/**
- * @param {*} n how many posts to get, defaults to 5
- * @param {*} sub which sub to fetch, defaults to all subs
- */
-function getPosts(n = 5, sub = undefined) {
+function getPosts(n = 5, sub?: string) {
   let allPosts = Object.values(posts);
-  if (sub) {
+  if (sub !== undefined) {
     allPosts = allPosts.filter((post) => post.subgroup === sub);
   }
-  allPosts.sort((a, b) => b.timestamp - a.timestamp);
+  allPosts.sort((a, b) => b.timestamp - a.timestamp || b.id - a.id);
   return allPosts.slice(0, n);
 }
 
-function getPost(id) {
+function getPost(id: number) {
   if (!Object.prototype.hasOwnProperty.call(posts, id)) {
     return undefined;
   }
@@ -118,38 +152,28 @@ function getPost(id) {
   return decoratePost(posts[id]);
 }
 
-function addPost(title, link, creator, description, subgroup) {
-  let id = Math.max(...Object.keys(posts).map(Number)) + 1;
-  let post = {
-    id,
+function addPost(title: string, link: string, creator: number, description: string, subgroup: string) {
+  const post: Post = {
+    id: nextPostId++,
     title,
     link,
     description,
-    creator: Number(creator),
+    creator,
     subgroup,
     timestamp: Date.now(),
   };
-  posts[id] = post;
+  posts[post.id] = post;
   return post;
 }
 
-function editPost(post_id, changes = {}) {
-  let post = posts[post_id];
-  if (changes.title) {
-    post.title = changes.title;
-  }
-  if (changes.link) {
-    post.link = changes.link;
-  }
-  if (changes.description) {
-    post.description = changes.description;
-  }
-  if (changes.subgroup) {
-    post.subgroup = changes.subgroup;
-  }
+function editPost(post_id: number, { title, link, description }: Pick<Post, "title" | "link" | "description">) {
+  const post = posts[post_id];
+  post.title = title;
+  post.link = link;
+  post.description = description;
 }
 
-function deletePost(post_id) {
+function deletePost(post_id: number) {
   delete posts[post_id];
 }
 
@@ -157,16 +181,15 @@ function getSubs() {
   return Array.from(new Set(Object.values(posts).map((post) => post.subgroup)));
 }
 
-function addComment(post_id, creator, description) {
-  let id = Math.max(...Object.keys(comments).map(Number)) + 1;
-  let comment = {
-    id,
-    post_id: Number(post_id),
-    creator: Number(creator),
+function addComment(post_id: number, creator: number, description: string) {
+  const comment: Comment = {
+    id: nextCommentId++,
+    post_id,
+    creator,
     description,
     timestamp: Date.now(),
   };
-  comments[id] = comment;
+  comments[comment.id] = comment;
   return comment;
 }
 
@@ -182,4 +205,6 @@ export {
   getSubs,
   addComment,
   decoratePost,
+  getVotesForPost,
+  setVote,
 };

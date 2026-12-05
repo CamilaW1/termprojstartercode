@@ -1,0 +1,9 @@
+<span><%= post.voteTotal %> <%= Math.abs(post.voteTotal) === 1 ? "vote" : "votes" %></span>
+<% if (user) { %>
+  <form class="vote-form" action="/posts/vote/<%= post.id %>" method="post" aria-label="Vote on <%= post.title %>">
+    <button type="submit" name="setvoteto" value="<%= post.userVote === 1 ? 0 : 1 %>"
+      class="outline" aria-pressed="<%= post.userVote === 1 %>">Upvote</button>
+    <button type="submit" name="setvoteto" value="<%= post.userVote === -1 ? 0 : -1 %>"
+      class="outline" aria-pressed="<%= post.userVote === -1 %>">Downvote</button>
+  </form>
+<% } %>
