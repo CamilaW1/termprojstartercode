@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.classless.min.css"
+    />
+    <link href="/css/style.css" rel="stylesheet" />
+    <title>Post</title>
+  </head>
+  <body>
+    <main>
+      <div class="authOptions">
+        <h1>View Post</h1>
+        <a role="button" href="/posts">Home</a>
+      </div>
+      <div>
+        <h2><%= post.title %></h2>
+        <p>
+          Posted by <%= post.creator.uname %>
+          on <%= new Date(post.timestamp).toLocaleString() %>
+        </p>
+
+        <% if (link) { %>
+          <p><a href="<%= link %>">Open external link</a></p>
+        <% } %>
+
+        <p><%= post.description %></p>
+
+        <h3>Comments</h3>
+        <% if (post.comments.length === 0) { %>
+          <p>No comments yet.</p>
+        <% } %>
+
+        <% post.comments.forEach(comment => { %>
+          <div>
+            <p><%= comment.description %></p>
+            <small>
+              By <%= comment.creator.uname %>
+              on <%= new Date(comment.timestamp).toLocaleString() %>
+            </small>
+          </div>
+        <% }) %>
+
+        <% if (user) { %>
+          <form action="/posts/comment-create/<%= post.id %>" method="post">
+            <label for="description">Add a comment</label>
+            <textarea id="description" name="description" required></textarea>
+            <button type="submit">Post Comment</button>
+          </form>
+        <% } %>
+      </div>
+    </main>
+  </body>
+</html>
